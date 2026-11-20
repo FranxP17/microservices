@@ -1,4 +1,4 @@
-﻿using Auth.Application.Dtos;
+﻿using Auth.Application.Dtos.Users;
 using Auth.Application.Ports.In;
 using Auth.Domain.Exceptions;
 using Auth.Domain.Ports.Out;

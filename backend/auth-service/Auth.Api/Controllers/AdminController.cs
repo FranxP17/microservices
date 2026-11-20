@@ -1,4 +1,5 @@
-﻿using Auth.Application.Dtos;
+﻿using Auth.Application.Dtos.Admin;
+using Auth.Application.Dtos.Auth;
 using Auth.Application.Ports.In;
 using Auth.Domain.Enums;
 using Auth.Domain.Ports.Out;

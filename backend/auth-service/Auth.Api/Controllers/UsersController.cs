@@ -1,4 +1,4 @@
-﻿using Auth.Application.Dtos;
+﻿using Auth.Application.Dtos.Users;
 using Auth.Application.Ports.In;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

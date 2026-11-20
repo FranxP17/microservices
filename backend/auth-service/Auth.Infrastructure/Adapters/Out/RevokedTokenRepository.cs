@@ -1,6 +1,6 @@
 ﻿using Auth.Domain.Entities;
 using Auth.Domain.Ports.Out;
-using Auth.Infrastructure.Persistence;
+using Auth.Infrastructure.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
 
 namespace Auth.Infrastructure.Adapters.Out

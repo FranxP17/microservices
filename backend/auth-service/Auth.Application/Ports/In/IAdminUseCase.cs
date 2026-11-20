@@ -1,4 +1,6 @@
-﻿using Auth.Application.Dtos;
+﻿using Auth.Application.Dtos.Admin;
+using Auth.Application.Dtos.Auth;
+using Auth.Application.Dtos.Users;
 
 namespace Auth.Application.Ports.In
 {

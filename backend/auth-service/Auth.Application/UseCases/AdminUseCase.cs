@@ -1,9 +1,11 @@
-﻿using Auth.Application.Dtos;
-using Auth.Application.Ports.In;
+﻿using Auth.Application.Ports.In;
 using Auth.Domain.Exceptions;
 using Auth.Domain.Ports.Out;
 using Auth.Domain.Enums;
 using Auth.Domain.Entities;
+using Auth.Application.Dtos.Admin;
+using Auth.Application.Dtos.Auth;
+using Auth.Application.Dtos.Users;
 
 namespace Auth.Application.UseCases
 {

@@ -1,4 +1,4 @@
-﻿using Auth.Application.Dtos;
+﻿using Auth.Application.Dtos.Users;
 using Auth.Domain.Entities;
 
 namespace Auth.Application.Ports.In

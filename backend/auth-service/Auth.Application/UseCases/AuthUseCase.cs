@@ -1,9 +1,11 @@
-﻿using Auth.Application.Dtos;
+﻿using Auth.Application.Dtos.Auth;
+using Auth.Application.Dtos.Users;
 using Auth.Application.Ports.In;
 using Auth.Domain.Entities;
 using Auth.Domain.Enums;
 using Auth.Domain.Exceptions;
 using Auth.Domain.Ports.Out;
+using Auth.Domain.ValueObjects;
 
 namespace Auth.Application.UseCases
 {
@@ -18,13 +20,14 @@ namespace Auth.Application.UseCases
         {
             var user = await _userRespository.ExistByEmailUserAsync(request.Email);
             if (user) throw new UserAlreadyExistsException("El usuario ya existe");
+            var emailCorrect = new Email(request.Email);
 
             var passwordHash = _passwordHasher.HashPassword(request.Password);
 
             var response = new User
                 (
                     Guid.NewGuid(),
-                    request.Email,
+                    emailCorrect.Value,
                     passwordHash,
                     request.DisplayName,
                     "",
@@ -45,8 +48,11 @@ namespace Auth.Application.UseCases
 
         public async Task<LoginResponse> ExecuteLoginAsync(LoginRequest request)
         {
-            var user = await _userRespository.GetByEmailAsync(request.Email)
+            var email = new Email(request.Email);
+            
+            var user = await _userRespository.GetByEmailAsync(email.Value)
                 ?? throw new InvalidPasswordException("Credenciales inválidas");
+
 
 
             if (user.Status == Status.BLOCKED)

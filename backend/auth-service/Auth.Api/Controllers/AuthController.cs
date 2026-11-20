@@ -1,4 +1,4 @@
-﻿using Auth.Application.Dtos;
+﻿using Auth.Application.Dtos.Auth;
 using Auth.Application.Ports.In;
 using Auth.Domain.Exceptions;
 using Microsoft.AspNetCore.Authorization;
