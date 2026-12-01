@@ -1,4 +1,5 @@
 ﻿using Auth.Application.Dtos.Users;
+using Auth.Application.Mappings;
 using Auth.Application.Ports.In;
 using Auth.Domain.Exceptions;
 using Auth.Domain.Ports.Out;
@@ -11,12 +12,12 @@ namespace Auth.Application.UseCases
         private readonly IUserRespository _userRespository = userRespository;
         private readonly IPasswordHasher _passwordHasher = passwordHasher;
 
-        public async Task<UserResponse> ExecuteUpdateCredentialsAsync(Guid userId, UpdateCredentialsRequest request)
+        public async Task<string> ExecuteUpdateCredentialsAsync(Guid userId, UpdateCredentialsRequest request)
         {
             var user = await _userRespository.GetByIdSync(userId)
                 ?? throw new UserNotFoundException("Usuario no encontrado");
 
-            var hasName = !string.IsNullOrWhiteSpace(request.DisplayName);
+            var hasName = !string.IsNullOrWhiteSpace(request.Name);
             var hasEmail = !string.IsNullOrWhiteSpace(request.Email);
             var hasPassword = !string.IsNullOrWhiteSpace(request.Password);
             var hasTel = !string.IsNullOrWhiteSpace(request.Tel);
@@ -43,7 +44,7 @@ namespace Auth.Application.UseCases
 
             if (hasName)
             {
-                user.UpdateDisplayName(request.DisplayName!);
+                user.UpdateDisplayName(request.Name!);
             }
              
             if (hasTel)
@@ -58,40 +59,25 @@ namespace Auth.Application.UseCases
 
             await _userRespository.UpdateAsync(user);
 
-            return new UserResponse
-            {
-                Message = "Credenciales actualizadas correctamente."
-            };
+            return "Credenciales actualizadas correctamente.";
         }
 
-        public async Task<UserResponse> ExecuteDeleteMyAccountAsync(Guid userId)
+        public async Task<string> ExecuteDeleteMyAccountAsync(Guid userId)
         {
             var user = await _userRespository.GetByIdSync(userId)
                 ?? throw new UserNotFoundException("Usuario no encontrado");
 
             await _userRespository.DeleteAsync(user);
 
-            return new UserResponse
-            {
-                Message = "Cuenta eliminada correctamente."
-            };
+            return "Cuenta eliminada correctamente.";
         }
 
-        public async Task<UserDetailResponse> ExecuteGetUserByIdAsync(Guid userId)
+        public async Task<UserAllResponse> ExecuteGetUserByIdAsync(Guid userId)
         {
             var user = await _userRespository.GetByIdSync(userId)
                 ?? throw new UserNotFoundException("Usuario no encontrado");
 
-            return new UserDetailResponse
-            {
-                Id = user.Id,
-                Email = user.Email,
-                AvatarUrl = user.AvatarUrl,
-                Name = user.DisplayName ?? string.Empty,
-                Role = user.Role.ToString(),
-                Status = user.Status.ToString(),
-                Tel = user.Tel
-            };
+            return UserMapping.ToResponse(user);
         }
 
         public async Task<UsersReponse> ExecuteGetByUsersAsync(int page, int limit)
@@ -109,11 +95,12 @@ namespace Auth.Application.UseCases
                 {
                     Id = user.Id,
                     Email = user.Email,
-                    DisplayName = user.DisplayName ?? string.Empty,
+                    Name = user.Name ?? string.Empty,
+                    Username = user.Username ?? string.Empty,
                     AvatarUrl = user.AvatarUrl ?? string.Empty,
                     Tel = user.Tel ?? string.Empty,
-                    Role = user.Role,
-                    Status = user.Status,
+                    Role = user.RoleId,
+                    Status = user.StatusId,
                     CreatedAt = user.Created_at,
                     UpdatedAt = user.Updated_at
                 })]

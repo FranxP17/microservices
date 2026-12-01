@@ -39,6 +39,8 @@ namespace Auth.Infrastructure
 
             // Repositorios
             services.AddScoped<IUserRespository, UserRepository>();
+            services.AddScoped<IRoleRepository, RoleRepository>();
+            services.AddScoped<IStatuRepository, StatuRepository>();
             services.AddScoped<IRevokedTokenRepository, RevokedTokenRepository>();
 
             // Securidad 

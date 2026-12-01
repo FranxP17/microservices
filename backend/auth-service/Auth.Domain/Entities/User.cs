@@ -1,6 +1,4 @@
-﻿using Auth.Domain.Enums;
-
-namespace Auth.Domain.Entities
+﻿namespace Auth.Domain.Entities
 {
     public class User
         (
@@ -9,12 +7,12 @@ namespace Auth.Domain.Entities
             string? username,
             string email,
             string password,
-            bool isActive,
+            bool is_active,
             string? avatarUrl,
             bool emailConfirmed,
             string? Tel,
-            Role role,
-            Status status,
+            int roleId,
+            int statusId,
             DateTime created_at,
             DateTime updated_at
         )
@@ -24,12 +22,12 @@ namespace Auth.Domain.Entities
         public string Email { get; private set; } = email;
         public string Password { get; private set; } = password;
         public string? Username { get; private set; } = username;
-        public bool IsActive { get; private set; } = isActive;
+        public bool Is_active { get; private set; } = is_active;
         public string? AvatarUrl { get; private set; } = avatarUrl;
         public bool EmailConfirmed { get; private set; } = emailConfirmed;
         public string? Tel { get; private set; } = Tel;
-        public Role Role { get; private set; } = role;
-        public Status Status { get; private set; } = status;
+        public int RoleId { get; private set; } = roleId;
+        public int StatusId { get; private set; } = statusId;
         public DateTime Created_at { get; private set; } = created_at;
         public DateTime Updated_at { get; private set; } = updated_at;
 
@@ -63,23 +61,15 @@ namespace Auth.Domain.Entities
             Updated_at = DateTime.UtcNow;
         }
 
-        public void UpdateRol(string rol)
+        public void UpdateRol(int roleId)
         {
-            if (!Enum.TryParse<Role>(rol,true, out var newRole))
-            {
-                throw new ArgumentException("El rol especificado no es válido");
-            }
-            this.Role = newRole;
+            this.RoleId = roleId;
             Updated_at = DateTime.UtcNow;
         }
 
-        public void UpdateStatus(string status)
+        public void UpdateStatus(int statusId)
         {
-            if (!Enum.TryParse<Status>(status, true, out var newStatus))
-            {
-                throw new ArgumentException("El estado especificado no es válido");
-            }
-            this.Status = newStatus;
+            this.StatusId = statusId;
             Updated_at = DateTime.UtcNow;
         }
     }

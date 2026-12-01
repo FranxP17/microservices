@@ -6,8 +6,8 @@ namespace Auth.Application.Ports.In
 {
     public interface IAdminUseCase
     {
-        Task<UserResponse> ExecuteChangeRolAsync(Guid userId, ChangeRolRequest request);
-        Task<UserResponse> ExecuteChangeStatusAsync(Guid userId, ChangeStatusRequest request);
+        Task<string> ExecuteChangeRolAsync(Guid userId, ChangeRolRequest request);
+        Task<string> ExecuteChangeStatusAsync(Guid userId, ChangeStatusRequest request);
         Task<UserAllResponse> ExecuteUpdateUserAsync(Guid userId, AdminUpdateUserRequest request);
         Task<UserAllResponse> ExecuteCreateUserAsync(CreateRequest request);
         Task ExecuteDeleteUserAsync(Guid userId);

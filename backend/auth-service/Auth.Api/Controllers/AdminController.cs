@@ -1,7 +1,6 @@
 ﻿using Auth.Application.Dtos.Admin;
 using Auth.Application.Dtos.Auth;
 using Auth.Application.Ports.In;
-using Auth.Domain.Enums;
 using Auth.Domain.Ports.Out;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -12,10 +11,11 @@ namespace Auth.Api.Controllers
     [ApiController]
     [Route("api/v1/admin")]
     [Authorize(Roles = "ADMIN")]
-    public class AdminController(IAdminUseCase adminUseCase, IUserRespository userRepository, IUsersUseCase usersUseCase) : ControllerBase
+    public class AdminController(IAdminUseCase adminUseCase, IUserRespository userRepository, IUsersUseCase usersUseCase, IRoleRepository roleRepository) : ControllerBase
     {
         private readonly IAdminUseCase _adminUseCase = adminUseCase;
         private readonly IUsersUseCase _usersUseCase = usersUseCase;
+        private readonly IRoleRepository _roleRepository = roleRepository;
 
         [HttpPut("users/{id:guid}")]
         [Authorize]
@@ -119,7 +119,8 @@ namespace Auth.Api.Controllers
         private async Task<bool> IsActiveAdmin(Guid actorId)
         {
             var actor = await userRepository.GetByIdSync(actorId);
-            return actor is not null && actor.Role == Role.ADMIN && actor.Status == Status.ACTIVE;
+            var role = await _roleRepository.GetByIdAsync(actor?.RoleId ?? 0);
+            return actor is not null && role?.Id == 3 && actor.StatusId == 1;
         }
     }
 }

@@ -20,22 +20,13 @@ builder.Services.AddControllers();
 builder.Services.AddApplication();
 builder.Services.AddAuthenticationJwt();
 builder.Services.AddInfrastructure(builder.Configuration);
-builder.Services.AddCors(options => options.AddPolicy("VuePolicy", policy =>
-    policy.WithOrigins()
+builder.Services.AddCors(options => 
+options.AddPolicy("VuePolicy", policy =>
+    policy.WithOrigins(frontendOrigin)
           .AllowAnyHeader()
           .AllowAnyMethod()
           .AllowCredentials()));
 builder.Services.AddAuthorization();
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("VuePolicy", policy =>
-    {
-        policy.WithOrigins(frontendOrigin)
-              .AllowAnyHeader()
-              .AllowAnyMethod()
-              .AllowCredentials();
-    });
-});
 
 var app = builder.Build();
 if (app.Environment.IsDevelopment())

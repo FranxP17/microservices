@@ -1,19 +1,21 @@
 ﻿using Auth.Application.Ports.In;
 using Auth.Domain.Exceptions;
 using Auth.Domain.Ports.Out;
-using Auth.Domain.Enums;
 using Auth.Domain.Entities;
 using Auth.Application.Dtos.Admin;
 using Auth.Application.Dtos.Auth;
 using Auth.Application.Dtos.Users;
 using Auth.Domain.ValueObjects;
+using Auth.Application.Mappings;
 
 namespace Auth.Application.UseCases
 {
-    public class AdminUseCase (IUserRespository userRespository, IPasswordHasher passwordHasher) : IAdminUseCase
+    public class AdminUseCase (IUserRespository userRespository, IPasswordHasher passwordHasher, IRoleRepository roleRepository, IStatuRepository statusRepository) : IAdminUseCase
     {
         private readonly IUserRespository _userRespository = userRespository;
         private readonly IPasswordHasher _passwordHasher = passwordHasher;
+        private readonly IRoleRepository _roleRepository = roleRepository;
+        private readonly IStatuRepository _statusRepository = statusRepository;
 
         public async Task<UserAllResponse> ExecuteUpdateUserAsync(Guid userId, AdminUpdateUserRequest request)
         {
@@ -36,24 +38,32 @@ namespace Auth.Application.UseCases
             user.UpdateAvatarUrl(request.AvatarUrl?.Trim() ?? "");
 
             await _userRespository.UpdateAsync(user);
-            return ToResponse(user);
+            return UserMapping.ToResponse(user);
         }
 
         public async Task<UserAllResponse> ExecuteCreateUserAsync(CreateRequest request)
         {
-            var name = request.DisplayName.Trim();
+            var name = request.Name.Trim();
             var email = new Email(request.Email.Trim());
+
             if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(email.Value))
                 throw new InvalidParameterException("El nombre y el correo son obligatorios.");
             if (await _userRespository.GetByEmailAsync(email.Value) is not null)
                 throw new UserAlreadyExistsException("El email ya está en uso.");
 
             var now = DateTime.UtcNow;
-            var user = new User(Guid.NewGuid(), email.Value, _passwordHasher.HashPassword(request.Password),
-                name, request.AvatarUrl?.Trim() ?? "", false, request.Tel.ToString(),
-                Role.JOYENT, Status.ACTIVE, now, now);
+            var password = _passwordHasher.HashPassword(request.Password);
+            var role = await _roleRepository.GetByIdAsync(2)
+                ?? throw new InvalidParameterException("Rol inválido.");
+            var status = await _statusRepository.GetByIdAsync(1)
+                ?? throw new InvalidParameterException("Estado inválido.");
+
+            var user = new User(Guid.NewGuid(), name, email.Value.Take(2).ToString(), email.Value, password, false,
+                 request.AvatarUrl?.Trim() ?? "", false, request.Tel.ToString(),
+                role.Id, status.Id, now, now);
+
             await _userRespository.AddAsync(user);
-            return ToResponse(user);
+            return UserMapping.ToResponse(user);
         }
 
         public async Task ExecuteDeleteUserAsync(Guid userId)
@@ -63,40 +73,24 @@ namespace Auth.Application.UseCases
             await _userRespository.DeleteAsync(user);
         }
 
-        private static UserAllResponse ToResponse(User user)
-        {
-            return new UserAllResponse
-            {
-                Id = user.Id,
-                Email = user.Email,
-                DisplayName = user.DisplayName ?? "",
-                AvatarUrl = user.AvatarUrl ?? "",
-                Tel = user.Tel ?? "",
-                Role = user.Role,
-                Status = user.Status,
-                CreatedAt = user.Created_at,
-                UpdatedAt = user.Updated_at
-            };
-        }
-
-        public async Task<UserResponse> ExecuteChangeRolAsync(Guid userId, ChangeRolRequest request)
+        public async Task<string> ExecuteChangeRolAsync(Guid userId, ChangeRolRequest request)
         {
             var user = await _userRespository.GetByIdSync(userId) ?? 
                 throw new UserNotFoundException("Usuario no encontrado.");
 
             user.UpdateRol(request.Role);
             await _userRespository.UpdateAsync(user);
-            return new UserResponse { Message = "Rol actualizado." };
+            return "Rol actualizado.";
         }
 
-        public async Task<UserResponse> ExecuteChangeStatusAsync(Guid userId, ChangeStatusRequest request)
+        public async Task<string> ExecuteChangeStatusAsync(Guid userId, ChangeStatusRequest request)
         {
             var user = await _userRespository.GetByIdSync(userId) ??
                 throw new UserNotFoundException("Usuario no encontrado.");
 
             user.UpdateStatus(request.Status);
             await _userRespository.UpdateAsync(user);
-            return new UserResponse { Message = "Estado actualizado." };
+            return "Estado actualizado.";
         }
 
         public async Task<int> ExecuteGetTotalUser()

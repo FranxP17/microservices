@@ -2,6 +2,6 @@
 {
     public class ChangeStatusRequest
     {
-        public required string Status { get; set; }
+        public required int Status { get; set; }
     }
 }

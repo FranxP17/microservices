@@ -2,6 +2,6 @@
 {
     public class ChangeRolRequest
     {
-        public required string Role { get; set; }
+        public required int Role { get; set; }
     }
 }

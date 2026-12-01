@@ -28,7 +28,8 @@ namespace Auth.Infrastructure.Security
                     JwtRegisteredClaimNames.Sub,
                     user.Id.ToString()
                 ),
-                new("name", user.DisplayName ?? string.Empty),
+                new("name", user.Name ?? string.Empty),
+                new("username", user.Username!),
                 new(
                     JwtRegisteredClaimNames.Email,
                     user.Email
@@ -36,7 +37,7 @@ namespace Auth.Infrastructure.Security
                 new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
                 new(
                     ClaimTypes.Role,
-                    user.Role.ToString()
+                    user.RoleId.ToString()
                 )
             };
 

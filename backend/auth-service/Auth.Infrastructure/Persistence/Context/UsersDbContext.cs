@@ -6,6 +6,11 @@ namespace Auth.Infrastructure.Persistence.Context
     public class UsersDbContext(DbContextOptions<UsersDbContext> options) : DbContext(options)
     {
         public DbSet<User> Users => Set<User>();
+        public DbSet<Role> Roles => Set<Role>();
+        public DbSet<Status> Statuses => Set<Status>();
+        public DbSet<OAuthAccount> OAuthAccounts => Set<OAuthAccount>();
+        public DbSet<UserSession> UserSessions => Set<UserSession>();
+        public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
         public DbSet<RevokedToken> RevokedTokens => Set<RevokedToken>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

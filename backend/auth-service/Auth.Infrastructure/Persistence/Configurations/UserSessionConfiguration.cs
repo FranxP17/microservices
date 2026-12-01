@@ -1,0 +1,22 @@
+﻿using Auth.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace Auth.Infrastructure.Persistence.Configurations
+{
+    public class UserSessionConfiguration : IEntityTypeConfiguration<UserSession>
+    {
+        public void Configure(EntityTypeBuilder<UserSession> builder)
+        {
+            builder.ToTable("user_sessions");
+            builder.HasKey(x => x.Id);
+            builder.Property(x => x.User_id).HasColumnName("user_id").HasColumnType("int");
+            builder.Property(x => x.Refresh_token_id).HasColumnName("refresh_token_id").HasColumnType("int");
+            builder.Property(x => x.Device_name).HasColumnName("device_name").HasColumnType("varchar(100)");
+            builder.Property(x => x.Ip_address).HasColumnName("ip_address").HasColumnType("varchar(50)");
+            builder.Property(x => x.Created_at).HasColumnName("created_at").HasColumnType("timestamp").HasDefaultValue(DateTime.Now).ValueGeneratedNever();
+            builder.Property(x => x.Last_activity_at).HasColumnName("last_activity_at").HasColumnType("timestamp").HasDefaultValue(DateTime.Now).ValueGeneratedNever();
+            builder.Property(x => x.Revoked_at).HasColumnName("revoked_at").HasColumnType("timestamp").HasDefaultValue(DateTime.Now).ValueGeneratedNever();
+        }
+    }
+}
