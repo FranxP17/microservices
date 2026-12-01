@@ -1,10 +1,5 @@
-using Auth.Domain.Ports.Out;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
-using System.Text;
 using DotNetEnv;
-using System.IdentityModel.Tokens.Jwt;
 using Auth.Api.Middleware;
 using Auth.Infrastructure.Persistence.Context;
 using Auth.Infrastructure;

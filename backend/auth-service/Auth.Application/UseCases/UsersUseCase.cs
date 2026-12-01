@@ -2,6 +2,7 @@
 using Auth.Application.Ports.In;
 using Auth.Domain.Exceptions;
 using Auth.Domain.Ports.Out;
+using Auth.Domain.ValueObjects;
 
 namespace Auth.Application.UseCases
 {
@@ -26,12 +27,12 @@ namespace Auth.Application.UseCases
 
             if (hasEmail)
             {
-                var normalizedEmail = request.Email!.Trim();
-                var userByEmail = await _userRespository.GetByEmailAsync(normalizedEmail);
+                var normalizedEmail = new Email(request.Email!.Trim());
+                var userByEmail = await _userRespository.GetByEmailAsync(normalizedEmail.Value);
                 if (userByEmail is not null && userByEmail.Id != userId)
                     throw new UserAlreadyExistsException("El email ya está en uso.");
 
-                user.UpdateEmail(normalizedEmail);
+                user.UpdateEmail(normalizedEmail.Value);
             }
 
             if (hasPassword)

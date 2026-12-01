@@ -10,7 +10,12 @@
             {
                 throw new ArgumentException("El correo es obligatorio");
             }
-            Value = value.Trim().ToLowerInvariant();
+
+            if (!System.Net.Mail.MailAddress.TryCreate(value, out var address) || !string.Equals(address.Address, value.Trim(), StringComparison.OrdinalIgnoreCase))
+            {
+                throw new ArgumentException("El correo electronico no es valido.");
+            }
+            Value = address.Address.ToLowerInvariant();
         }
     }
 }

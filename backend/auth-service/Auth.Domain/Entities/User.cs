@@ -5,9 +5,11 @@ namespace Auth.Domain.Entities
     public class User
         (
             Guid id,
+            string name,
+            string? username,
             string email,
             string password,
-            string? displayName,
+            bool isActive,
             string? avatarUrl,
             bool emailConfirmed,
             string? Tel,
@@ -18,9 +20,11 @@ namespace Auth.Domain.Entities
         )
     {
         public Guid Id { get; private set; } = id;
+        public string Name { get; private set; } = name;
         public string Email { get; private set; } = email;
         public string Password { get; private set; } = password;
-        public string? DisplayName { get; private set; } = displayName;
+        public string? Username { get; private set; } = username;
+        public bool IsActive { get; private set; } = isActive;
         public string? AvatarUrl { get; private set; } = avatarUrl;
         public bool EmailConfirmed { get; private set; } = emailConfirmed;
         public string? Tel { get; private set; } = Tel;
@@ -31,7 +35,7 @@ namespace Auth.Domain.Entities
 
         public void UpdateDisplayName(string v)
         {
-            this.DisplayName = v;
+            this.Name = v;
             Updated_at = DateTime.UtcNow;
         }
 

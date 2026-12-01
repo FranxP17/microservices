@@ -6,28 +6,35 @@ using Auth.Domain.Enums;
 using Auth.Domain.Exceptions;
 using Auth.Domain.Ports.Out;
 using Auth.Domain.ValueObjects;
+using FluentValidation;
 
 namespace Auth.Application.UseCases
 {
-    public class AuthUseCase(IUserRespository userRespository, IRevokedTokenRepository revokedTokenRepository, IPasswordHasher passwordHasher, IJwtService jwtService) : IAuthUseCase
+    public class AuthUseCase(IUserRespository userRespository, IRevokedTokenRepository revokedTokenRepository, IPasswordHasher passwordHasher, IJwtService jwtService, IValidator<CreateRequest> validator) : IAuthUseCase
     {
         private readonly IUserRespository _userRespository = userRespository;
         private readonly IRevokedTokenRepository _revokedTokenRepository = revokedTokenRepository;
         private readonly IPasswordHasher _passwordHasher = passwordHasher;
         private readonly IJwtService _jwtService = jwtService;
+        private readonly IValidator<CreateRequest> _validator = validator;
 
         public async Task<UserResponse> ExecuteCreateAsync(CreateRequest request)
         {
+            var validation = await _validator.ValidateAsync(request);
+            if (!validation.IsValid)
+            {
+                throw new ValidationException(validation.Errors);
+            }
+
             var user = await _userRespository.ExistByEmailUserAsync(request.Email);
             if (user) throw new UserAlreadyExistsException("El usuario ya existe");
-            var emailCorrect = new Email(request.Email);
-
+            var email = new Email(request.Email);
             var passwordHash = _passwordHasher.HashPassword(request.Password);
 
             var response = new User
                 (
                     Guid.NewGuid(),
-                    emailCorrect.Value,
+                    email.Value,
                     passwordHash,
                     request.DisplayName,
                     "",
@@ -53,8 +60,6 @@ namespace Auth.Application.UseCases
             var user = await _userRespository.GetByEmailAsync(email.Value)
                 ?? throw new InvalidPasswordException("Credenciales inválidas");
 
-
-
             if (user.Status == Status.BLOCKED)
             {
                 throw new UserBlockedException("El usuario esta bloqueado");
@@ -70,7 +75,7 @@ namespace Auth.Application.UseCases
             {
                 UserId = user.Id,
                 Name = user.DisplayName ?? string.Empty,
-                Email = user.Email,
+                Email = email,
                 Role = user.Role.ToString(),
                 AccessToken = accessToken
             };

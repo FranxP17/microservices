@@ -6,6 +6,7 @@ using Auth.Domain.Entities;
 using Auth.Application.Dtos.Admin;
 using Auth.Application.Dtos.Auth;
 using Auth.Application.Dtos.Users;
+using Auth.Domain.ValueObjects;
 
 namespace Auth.Application.UseCases
 {
@@ -20,17 +21,17 @@ namespace Auth.Application.UseCases
                 ?? throw new UserNotFoundException("Usuario no encontrado.");
 
             var name = request.Name.Trim();
-            var email = request.Email.Trim();
-            if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(email))
+            var email = new Email(request.Email.Trim());
+            if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(email.Value))
                 throw new InvalidParameterException("El nombre y el correo son obligatorios.");
 
 
-            var existing = await _userRespository.GetByEmailAsync(email);
+            var existing = await _userRespository.GetByEmailAsync(email.Value);
             if (existing is not null && existing.Id != userId)
                 throw new UserAlreadyExistsException("El email ya está en uso.");
 
             user.UpdateDisplayName(name);
-            user.UpdateEmail(email);
+            user.UpdateEmail(email.Value);
             user.UpdateTel(request.Tel?.Trim() ?? "");
             user.UpdateAvatarUrl(request.AvatarUrl?.Trim() ?? "");
 
@@ -41,14 +42,14 @@ namespace Auth.Application.UseCases
         public async Task<UserAllResponse> ExecuteCreateUserAsync(CreateRequest request)
         {
             var name = request.DisplayName.Trim();
-            var email = request.Email.Trim();
-            if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(email))
+            var email = new Email(request.Email.Trim());
+            if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(email.Value))
                 throw new InvalidParameterException("El nombre y el correo son obligatorios.");
-            if (await _userRespository.GetByEmailAsync(email) is not null)
+            if (await _userRespository.GetByEmailAsync(email.Value) is not null)
                 throw new UserAlreadyExistsException("El email ya está en uso.");
 
             var now = DateTime.UtcNow;
-            var user = new User(Guid.NewGuid(), email, _passwordHasher.HashPassword(request.Password),
+            var user = new User(Guid.NewGuid(), email.Value, _passwordHasher.HashPassword(request.Password),
                 name, request.AvatarUrl?.Trim() ?? "", false, request.Tel.ToString(),
                 Role.JOYENT, Status.ACTIVE, now, now);
             await _userRespository.AddAsync(user);
