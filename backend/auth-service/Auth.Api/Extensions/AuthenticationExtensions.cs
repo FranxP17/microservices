@@ -45,7 +45,7 @@ namespace Auth.Api.Extensions
                             try
                             {
                                 var revokedToken = await repository.GetByIdAsync(tokenId);
-                                if (revokedToken.ExpiresAt > DateTime.UtcNow)
+                                if (revokedToken.Expires_at > DateTime.UtcNow)
                                 {
                                     context.Fail("El token ha sido revocado.");
                                     return;

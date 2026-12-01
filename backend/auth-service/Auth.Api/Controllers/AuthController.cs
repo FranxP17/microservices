@@ -1,6 +1,5 @@
 ﻿using Auth.Application.Dtos.Auth;
 using Auth.Application.Ports.In;
-using Auth.Domain.Exceptions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.IdentityModel.Tokens.Jwt;
@@ -37,14 +36,61 @@ namespace Auth.Api.Controllers
                 Expires = expiresAt
             });
 
+            Response.Cookies.Append("refresh_token", loginData.RefreshToken, new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = Request.IsHttps,
+                SameSite = SameSiteMode.Strict,
+                Expires = loginData.RefreshExpiresAt
+            });
+
             return Ok(new
             {
                 message = "Login exitoso",
-                userId = loginData.UserId,
-                name = loginData.Name,
-                email = loginData.Email,
                 role = loginData.Role
             });
+        }
+
+        [HttpPost("refresh")]
+        public async Task<IActionResult> Refresh()
+        {
+            var refreshToken = Request.Cookies["refresh_token"];
+
+            if (string.IsNullOrWhiteSpace(refreshToken))
+            {
+                return Unauthorized(new { message = "No hay refresh token en la cookie." });
+            }
+
+            var session = await _authUseCase.ExecuteRefreshToken(new RefreshTokenRequest
+            {
+                RefreshToken = refreshToken
+            }, new ClientInfo
+            {
+                IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString(),
+                UserAgent = Request.Headers.UserAgent.ToString()
+            });
+
+            var expiresMinutesRaw = Environment.GetEnvironmentVariable("JWT_EXPIRYMINUTES");
+            var expiresMinutes = int.TryParse(expiresMinutesRaw, out var value) ? value : 60;
+            var accessExpiresAt = DateTime.UtcNow.AddMinutes(expiresMinutes);
+
+            Response.Cookies.Append("access_token", session.AccessToken, new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = Request.IsHttps,
+                SameSite = SameSiteMode.Strict,
+                Expires = accessExpiresAt
+            });
+
+            Response.Cookies.Append("refresh_token", session.RefreshToken, new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = Request.IsHttps,
+                SameSite = SameSiteMode.Strict,
+                Expires = session.RefreshExpiresAt
+            });
+
+            return Ok(new { message = "Token renovado correctamente." });
         }
 
         [HttpPost("logout")]
@@ -67,6 +113,13 @@ namespace Auth.Api.Controllers
                 var response = await _authUseCase.ExecuteLogoutAsync(userId, tokenId, expiresAt);
 
                 Response.Cookies.Delete("access_token", new CookieOptions
+                {
+                    HttpOnly = true,
+                    Secure = Request.IsHttps,
+                    SameSite = SameSiteMode.Strict
+                });
+
+                Response.Cookies.Delete("refresh_token", new CookieOptions
                 {
                     HttpOnly = true,
                     Secure = Request.IsHttps,

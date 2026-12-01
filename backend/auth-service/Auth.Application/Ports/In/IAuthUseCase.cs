@@ -1,5 +1,4 @@
 ﻿using Auth.Application.Dtos.Auth;
-using Auth.Application.Dtos.Users;
 
 namespace Auth.Application.Ports.In
 {
@@ -7,6 +6,7 @@ namespace Auth.Application.Ports.In
     {
         Task<string> ExecuteCreateAsync(CreateRequest request);
         Task<LoginResponse> ExecuteLoginAsync(LoginRequest request);
+        Task<IssuedSession> ExecuteRefreshToken(RefreshTokenRequest request, ClientInfo? client = null);
         Task<string> ExecuteLogoutAsync(Guid userId, Guid tokenId, DateTime expiresAt);
     }
 }

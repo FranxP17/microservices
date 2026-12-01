@@ -10,7 +10,7 @@ namespace Auth.Infrastructure.Persistence.Configurations
         {
             builder.ToTable("refresh_tokens");
             builder.HasKey(x => x.Id);
-            builder.Property(x => x.User_id).HasColumnName("user_id").HasColumnType("int");
+            builder.Property(x => x.User_id).HasColumnName("user_id").HasColumnType("char(36)");
             builder.Property(x => x.Token_hash).HasColumnName("token_hash").HasColumnType("varchar(200)");
             builder.Property(x => x.Expires_at).HasColumnName("expires_at").HasColumnType("timestamp").HasDefaultValue(DateTime.Now).ValueGeneratedNever();
             builder.Property(x => x.Created_at).HasColumnName("created_at").HasColumnType("timestamp").HasDefaultValue(DateTime.Now).ValueGeneratedNever();

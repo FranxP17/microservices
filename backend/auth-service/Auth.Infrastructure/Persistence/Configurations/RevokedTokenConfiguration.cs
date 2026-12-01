@@ -9,10 +9,12 @@ namespace Auth.Infrastructure.Persistence.Configurations
         public void Configure(EntityTypeBuilder<RevokedToken> builder)
         {
             builder.ToTable("revoked_tokens");
-            builder.HasKey(x => x.Jti);
+            builder.HasKey(x => x.Id);
+            builder.Property(x => x.Id).HasColumnName("id").HasColumnType("char(36)").ValueGeneratedOnAdd();
+            builder.Property(x => x.Jti).HasColumnName("jti").HasColumnType("char(36)");
             builder.Property(x => x.UserId).HasColumnName("user_id").HasColumnType("char(36)");
-            builder.Property(x => x.RevokedAt).HasColumnName("revoked_at").HasColumnType("timestamp").HasDefaultValue(DateTime.Now).ValueGeneratedNever();
-            builder.Property(x => x.ExpiresAt).HasColumnName("expires_at").HasColumnType("timestamp").HasDefaultValue(DateTime.Now.AddDays(7)).ValueGeneratedNever();
+            builder.Property(x => x.Revoked_at).HasColumnName("revoked_at").HasColumnType("timestamp").HasDefaultValue(DateTime.Now).ValueGeneratedNever();
+            builder.Property(x => x.Expires_at).HasColumnName("expires_at").HasColumnType("timestamp").HasDefaultValue(DateTime.Now.AddDays(7)).ValueGeneratedNever();
         }
     }
 }

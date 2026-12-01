@@ -1,4 +1,5 @@
 ﻿using Auth.Application.Ports.In;
+using Auth.Application.Ports.Out;
 using Auth.Application.UseCases;
 using Auth.Domain.Ports.Out;
 using Auth.Infrastructure.Adapters.Out;
@@ -42,6 +43,8 @@ namespace Auth.Infrastructure
             services.AddScoped<IRoleRepository, RoleRepository>();
             services.AddScoped<IStatuRepository, StatuRepository>();
             services.AddScoped<IRevokedTokenRepository, RevokedTokenRepository>();
+            services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+            services.AddScoped<IUserSessionRepository, UserSessionRepository>();
 
             // Securidad 
             services.AddScoped<IPasswordHasher, PasswordHasher>();

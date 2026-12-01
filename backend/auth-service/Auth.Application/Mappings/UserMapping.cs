@@ -1,7 +1,6 @@
-﻿using Auth.Application.Dtos.Auth;
-using Auth.Application.Dtos.Users;
+﻿using Auth.Application.Dtos.Users;
 using Auth.Domain.Entities;
-using Auth.Domain.ValueObjects;
+using Auth.Domain.Enums;
 
 namespace Auth.Application.Mappings
 {
@@ -20,6 +19,17 @@ namespace Auth.Application.Mappings
                 Status = user.StatusId,
                 CreatedAt = user.Created_at,
                 UpdatedAt = user.Updated_at
+            };
+        }
+
+        public static string ToRole(int role)
+        {
+            return role switch
+            {
+                1 => Roles.ADMIN.ToString(),
+                2 => Roles.USER.ToString(),
+                3 => Roles.MODERATOR.ToString(),
+                _ => "Sin rol",
             };
         }
     }
