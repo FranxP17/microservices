@@ -3,6 +3,7 @@ using Auth.Application.Ports.In;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.IdentityModel.Tokens.Jwt;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Auth.Api.Controllers
 {
@@ -13,25 +14,27 @@ namespace Auth.Api.Controllers
         private readonly IAuthUseCase _authUseCase = authUseCase;
 
         [HttpPost("register")]
+        [EnableRateLimiting("register")]
         public async Task<IActionResult> Register([FromBody] CreateRequest request)
         {
             var response = await _authUseCase.ExecuteCreateAsync(request);
-            return Ok(response);
+            return Ok(new { message = response });
         }
 
         [HttpPost("login")]
+        [EnableRateLimiting("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequest request)
         {
             var loginData = await _authUseCase.ExecuteLoginAsync(request);
             var expiresMinutesRaw = Environment.GetEnvironmentVariable("JWT_EXPIRYMINUTES");
-            var expiresMinutes = int.TryParse(expiresMinutesRaw, out var value) ? value : 60;
+            var expiresMinutes = int.TryParse(expiresMinutesRaw, out var value) ? value : 15;
 
             var expiresAt = DateTime.UtcNow.AddMinutes(expiresMinutes);
 
             Response.Cookies.Append("access_token", loginData.AccessToken, new CookieOptions
             {
                 HttpOnly = true,
-                Secure = Request.IsHttps,
+                Secure = true,
                 SameSite = SameSiteMode.Strict,
                 Expires = expiresAt
             });
@@ -39,7 +42,7 @@ namespace Auth.Api.Controllers
             Response.Cookies.Append("refresh_token", loginData.RefreshToken, new CookieOptions
             {
                 HttpOnly = true,
-                Secure = Request.IsHttps,
+                Secure = true,
                 SameSite = SameSiteMode.Strict,
                 Expires = loginData.RefreshExpiresAt
             });
@@ -51,7 +54,16 @@ namespace Auth.Api.Controllers
             });
         }
 
+        [HttpPost("email")]
+        [EnableRateLimiting("email-lookup")]
+        public async Task<IActionResult> Email([FromBody] EmailRequestDto request)
+        {
+            var findEmail = await _authUseCase.ExecuteEmailAsync(request);
+            return Ok(new { message = "Email encontrado correctamente.", email = findEmail.Email, username = findEmail.Username });
+        }
+
         [HttpPost("refresh")]
+        [EnableRateLimiting("refresh")]
         public async Task<IActionResult> Refresh()
         {
             var refreshToken = Request.Cookies["refresh_token"];
@@ -71,13 +83,13 @@ namespace Auth.Api.Controllers
             });
 
             var expiresMinutesRaw = Environment.GetEnvironmentVariable("JWT_EXPIRYMINUTES");
-            var expiresMinutes = int.TryParse(expiresMinutesRaw, out var value) ? value : 60;
+            var expiresMinutes = int.TryParse(expiresMinutesRaw, out var value) ? value : 15;
             var accessExpiresAt = DateTime.UtcNow.AddMinutes(expiresMinutes);
 
             Response.Cookies.Append("access_token", session.AccessToken, new CookieOptions
             {
                 HttpOnly = true,
-                Secure = Request.IsHttps,
+                Secure = true,
                 SameSite = SameSiteMode.Strict,
                 Expires = accessExpiresAt
             });
@@ -85,7 +97,7 @@ namespace Auth.Api.Controllers
             Response.Cookies.Append("refresh_token", session.RefreshToken, new CookieOptions
             {
                 HttpOnly = true,
-                Secure = Request.IsHttps,
+                Secure = true,
                 SameSite = SameSiteMode.Strict,
                 Expires = session.RefreshExpiresAt
             });
@@ -97,48 +109,41 @@ namespace Auth.Api.Controllers
         [Authorize]
         public async Task<IActionResult> Logout()
         {
-            try
+            var userId = GetUserId();
+            var jti = User.FindFirst(JwtRegisteredClaimNames.Jti)?.Value;
+            var exp = User.FindFirst(JwtRegisteredClaimNames.Exp)?.Value;
+
+            if (!Guid.TryParse(jti, out var tokenId))
+                return Unauthorized(new { message = "Token inválido." });
+
+            if (!long.TryParse(exp, out var expUnix))
+                return Unauthorized(new { message = "Token inválido." });
+
+            var expiresAt = DateTimeOffset.FromUnixTimeSeconds(expUnix).UtcDateTime;
+            var response = await _authUseCase.ExecuteLogoutAsync(userId, tokenId, expiresAt);
+
+            Response.Cookies.Delete("access_token", new CookieOptions
             {
-                var userId = GetUserId();
-                var jti = User.FindFirst(JwtRegisteredClaimNames.Jti)?.Value;
-                var exp = User.FindFirst(JwtRegisteredClaimNames.Exp)?.Value;
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Strict
+            });
 
-                if (!Guid.TryParse(jti, out var tokenId))
-                    throw new Exception("Token inválido: jti no válido.");
-
-                if (!long.TryParse(exp, out var expUnix))
-                    throw new Exception("Token inválido: exp no válido.");
-
-                var expiresAt = DateTimeOffset.FromUnixTimeSeconds(expUnix).UtcDateTime;
-                var response = await _authUseCase.ExecuteLogoutAsync(userId, tokenId, expiresAt);
-
-                Response.Cookies.Delete("access_token", new CookieOptions
-                {
-                    HttpOnly = true,
-                    Secure = Request.IsHttps,
-                    SameSite = SameSiteMode.Strict
-                });
-
-                Response.Cookies.Delete("refresh_token", new CookieOptions
-                {
-                    HttpOnly = true,
-                    Secure = Request.IsHttps,
-                    SameSite = SameSiteMode.Strict
-                });
-
-                return Ok(response);
-            }
-            catch (Exception ex)
+            Response.Cookies.Delete("refresh_token", new CookieOptions
             {
-                return BadRequest(new { message = ex.Message });
-            }
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Strict
+            });
+
+            return Ok(response);
         }
 
         private Guid GetUserId()
         {
             var sub = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
             if (!Guid.TryParse(sub, out var userId))
-                throw new Exception("Token inválido: no contiene userId válido.");
+                throw new UnauthorizedAccessException("Token inválido.");
 
             return userId;
         }

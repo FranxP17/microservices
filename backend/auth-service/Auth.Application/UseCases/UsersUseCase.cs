@@ -91,19 +91,7 @@ namespace Auth.Application.UseCases
             return new UsersReponse
             {
                 TotalCount = totalCount,
-                Data = [.. users.Select(user => new UserAllResponse
-                {
-                    Id = user.Id,
-                    Email = user.Email,
-                    Name = user.Name ?? string.Empty,
-                    Username = user.Username ?? string.Empty,
-                    AvatarUrl = user.AvatarUrl ?? string.Empty,
-                    Tel = user.Tel ?? string.Empty,
-                    Role = user.RoleId,
-                    Status = user.StatusId,
-                    CreatedAt = user.Created_at,
-                    UpdatedAt = user.Updated_at
-                })]
+                Data = [.. users.Select(UserMapping.ToResponse)]
             };
         }
     }

@@ -4,6 +4,7 @@ using Auth.Api.Middleware;
 using Auth.Infrastructure.Persistence.Context;
 using Auth.Infrastructure;
 using Auth.Api.Extensions;
+using Auth.Api.Filters;
 
 var envPath = Path.GetFullPath(
     Path.Combine(
@@ -13,13 +14,16 @@ var envPath = Path.GetFullPath(
     ));
 Env.Load(envPath);
 var builder = WebApplication.CreateBuilder(args);
+builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 1_048_576);
 
 var frontendOrigin = Environment.GetEnvironmentVariable("FRONTEND_ORIGIN") ?? throw new InvalidOperationException("Falta configuración FRONTEND_ORIGIN");
 
-builder.Services.AddControllers();
+builder.Services.AddControllers(options => options.Filters.AddService<FluentValidationFilter>());
+builder.Services.AddScoped<FluentValidationFilter>();
 builder.Services.AddApplication();
 builder.Services.AddAuthenticationJwt();
-builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddApiRateLimiting();
+builder.Services.AddInfrastructure();
 builder.Services.AddCors(options => 
 options.AddPolicy("VuePolicy", policy =>
     policy.WithOrigins(frontendOrigin)
@@ -29,14 +33,12 @@ options.AddPolicy("VuePolicy", policy =>
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
-if (app.Environment.IsDevelopment())
-{
-    app.UseDeveloperExceptionPage();
-}
 app.UseMiddleware<ExceptionMiddleware>();
+app.UseHsts();
 app.UseHttpsRedirection();
 app.UseRouting();
 app.UseCors("VuePolicy");
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
@@ -49,11 +51,11 @@ using (var scope = app.Services.CreateScope())
     {
         var db = services.GetRequiredService<UsersDbContext>();
         await db.Database.EnsureCreatedAsync();
-        logger.LogInformation("Migraciones aplicadas a la base {Database}.", db.Database.GetDbConnection().Database);
+        logger.LogInformation("Esquema verificado en la base {Database}.", db.Database.GetDbConnection().Database);
     }
     catch (Exception ex)
     {
-        logger.LogCritical(ex, "No se pudieron aplicar las migraciones de Users.");
+        logger.LogCritical(ex, "No se pudo crear o verificar el esquema de Users.");
         throw;
     }
 }

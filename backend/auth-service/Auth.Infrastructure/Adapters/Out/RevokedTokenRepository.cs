@@ -22,9 +22,9 @@ namespace Auth.Infrastructure.Adapters.Out
             await _context.SaveChangesAsync();
         }
 
-        public async Task<RevokedToken> GetByIdAsync(Guid id)
+        public Task<RevokedToken?> GetByIdAsync(Guid id)
         {
-           return await _context.RevokedTokens.FirstOrDefaultAsync(rt => rt.Jti == id) ?? throw new Exception("Token no encontrado");
+           return _context.RevokedTokens.AsNoTracking().FirstOrDefaultAsync(rt => rt.Jti == id);
         }
 
         public async Task<List<RevokedToken>> GetByUserIdAsync(Guid userId)

@@ -13,6 +13,8 @@ namespace Auth.Api.Extensions
             var jwtKey = Environment.GetEnvironmentVariable("JWT_KEY") ?? throw new InvalidOperationException("Falta configuración Jwt:Key");
             var jwtIssuer = Environment.GetEnvironmentVariable("JWT_ISSUER") ?? throw new InvalidOperationException("Falta configuración Jwt:Issuer");
             var jwtAudience = Environment.GetEnvironmentVariable("JWT_AUDIENCE") ?? throw new InvalidOperationException("Falta configuración Jwt:Audience");
+            if (Encoding.UTF8.GetByteCount(jwtKey) < 32)
+                throw new InvalidOperationException("JWT_KEY debe tener al menos 32 bytes.");
 
             services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer(options =>
@@ -42,26 +44,26 @@ namespace Auth.Api.Extensions
 
                         if (Guid.TryParse(jti, out var tokenId))
                         {
-                            try
+                            var revokedToken = await repository.GetByIdAsync(tokenId);
+                            if (revokedToken is not null && revokedToken.Expires_at > DateTime.UtcNow)
                             {
-                                var revokedToken = await repository.GetByIdAsync(tokenId);
-                                if (revokedToken.Expires_at > DateTime.UtcNow)
-                                {
-                                    context.Fail("El token ha sido revocado.");
-                                    return;
-                                }
-                            }
-                            catch
-                            {
+                                context.Fail("El token ha sido revocado.");
+                                return;
                             }
                         }
 
                         var userRepository = context.HttpContext.RequestServices.GetRequiredService<IUserRespository>();
-                        if (await userRepository.GetByIdSync(userId) is null)
+                        var user = await userRepository.GetByIdSync(userId);
+                        if (user is null)
                         {
                             context.Fail("La cuenta asociada al token ya no existe.");
                             return;
                         }
+
+                        var statusRepository = context.HttpContext.RequestServices.GetRequiredService<IStatuRepository>();
+                        var status = await statusRepository.GetByIdAsync(user.StatusId);
+                        if (status is null || !status.Name.Equals("ACTIVE", StringComparison.OrdinalIgnoreCase))
+                            context.Fail("La cuenta no está activa.");
                     }
                 };
                 options.TokenValidationParameters = new TokenValidationParameters
@@ -71,6 +73,7 @@ namespace Auth.Api.Extensions
                     ValidateAudience = true,
                     ValidAudience = jwtAudience,
                     ValidateLifetime = true,
+                    ClockSkew = TimeSpan.FromSeconds(30),
                     ValidateIssuerSigningKey = true,
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
                 };

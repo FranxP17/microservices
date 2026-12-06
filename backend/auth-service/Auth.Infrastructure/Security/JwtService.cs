@@ -1,5 +1,6 @@
 ﻿using Auth.Domain.Entities;
 using Auth.Domain.Ports.Out;
+using Auth.Domain.Enums;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -15,13 +16,19 @@ namespace Auth.Infrastructure.Security
         {
             var key = Environment.GetEnvironmentVariable("JWT_KEY")
                 ?? throw new InvalidOperationException("Jwt no configurado");
-            var issuer = Environment.GetEnvironmentVariable("JWT_ISSUER");
-            var audience = Environment.GetEnvironmentVariable("JWT_AUDIENCE");
+            if (Encoding.UTF8.GetByteCount(key) < 32)
+                throw new InvalidOperationException("JWT_KEY debe tener al menos 32 bytes.");
+            var issuer = Environment.GetEnvironmentVariable("JWT_ISSUER")
+                ?? throw new InvalidOperationException("Falta configuración JWT_ISSUER.");
+            var audience = Environment.GetEnvironmentVariable("JWT_AUDIENCE")
+                ?? throw new InvalidOperationException("Falta configuración JWT_AUDIENCE.");
             var expiresMinutes =
                 int.TryParse(Environment.GetEnvironmentVariable("JWT_EXPIRYMINUTES"),
                     out var minutes)
                 ? minutes
-                : 60;
+                : 15;
+            if (expiresMinutes is < 1 or > 60)
+                throw new InvalidOperationException("JWT_EXPIRYMINUTES debe estar entre 1 y 60.");
 
             var claims = new List<Claim> {
                 new(
@@ -37,7 +44,7 @@ namespace Auth.Infrastructure.Security
                 new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
                 new(
                     ClaimTypes.Role,
-                    user.RoleId.ToString()
+                    GetRoleName(user.RoleId)
                 )
             };
 
@@ -80,5 +87,7 @@ namespace Auth.Infrastructure.Security
         {
             return GenerateAccessToken(user);
         }
+
+        private static string GetRoleName(int roleId) => RoleNames.FromId(roleId);
     }
 }

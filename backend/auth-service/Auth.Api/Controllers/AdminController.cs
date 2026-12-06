@@ -5,46 +5,32 @@ using Auth.Domain.Ports.Out;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.IdentityModel.Tokens.Jwt;
+using Auth.Domain.Enums;
 
 namespace Auth.Api.Controllers
 {
     [ApiController]
     [Route("api/v1/admin")]
     [Authorize(Roles = "ADMIN")]
-    public class AdminController(IAdminUseCase adminUseCase, IUserRespository userRepository, IUsersUseCase usersUseCase, IRoleRepository roleRepository) : ControllerBase
+    public class AdminController(IAdminUseCase adminUseCase, IUserRespository userRepository, IUsersUseCase usersUseCase) : ControllerBase
     {
         private readonly IAdminUseCase _adminUseCase = adminUseCase;
         private readonly IUsersUseCase _usersUseCase = usersUseCase;
-        private readonly IRoleRepository _roleRepository = roleRepository;
 
         [HttpPut("users/{id:guid}")]
         [Authorize]
         public async Task<IActionResult> UpdateUser(Guid id, [FromBody] AdminUpdateUserRequest request)
         {
-            try
-            {
-                var response = await _adminUseCase.ExecuteUpdateUserAsync(id, request);
-                return Ok(response);
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(new { message = ex.Message });
-            }
+            var response = await _adminUseCase.ExecuteUpdateUserAsync(id, request);
+            return Ok(response);
         }
 
         [HttpGet("users")]
         [Authorize]
         public async Task<IActionResult> GetUsers([FromQuery] int page = 1, [FromQuery] int limit = 10)
         {
-            try
-            {
-                var response = await _usersUseCase.ExecuteGetByUsersAsync(page, limit);
-                return Ok(response);
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(new { message = ex.Message });
-            }
+            var response = await _usersUseCase.ExecuteGetByUsersAsync(page, limit);
+            return Ok(response);
         }
 
         [HttpGet("counts/users")]
@@ -90,37 +76,22 @@ namespace Auth.Api.Controllers
         [Authorize]
         public async Task<IActionResult> ChangeRol(Guid id, [FromBody] ChangeRolRequest request)
         {
-            try
-            {
-                var response = await _adminUseCase.ExecuteChangeRolAsync(id, request);
-                return Ok(response);
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(new { message = ex.Message });
-            }
+            var response = await _adminUseCase.ExecuteChangeRolAsync(id, request);
+            return Ok(response);
         }
 
         [HttpPatch("users/{id:guid}/status")]
         [Authorize]
         public async Task<IActionResult> ChangeStatus(Guid id, [FromBody] ChangeStatusRequest request)
         {
-            try
-            {
-                var response = await _adminUseCase.ExecuteChangeStatusAsync(id, request);
-                return Ok(response);
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(new { message = ex.Message });
-            }
+            var response = await _adminUseCase.ExecuteChangeStatusAsync(id, request);
+            return Ok(response);
         }
 
         private async Task<bool> IsActiveAdmin(Guid actorId)
         {
             var actor = await userRepository.GetByIdSync(actorId);
-            var role = await _roleRepository.GetByIdAsync(actor?.RoleId ?? 0);
-            return actor is not null && role?.Id == 3 && actor.StatusId == 1;
+            return actor is not null && actor.RoleId == (int)Roles.ADMIN && actor.StatusId == 1;
         }
     }
 }

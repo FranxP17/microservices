@@ -1,6 +1,8 @@
-﻿namespace Auth.Domain.ValueObjects
+using Auth.Domain.Common;
+
+namespace Auth.Domain.ValueObjects
 {
-    public class Email
+    public sealed class Email : ValueObject
     {
         public string Value { get; }
 
@@ -16,6 +18,11 @@
                 throw new ArgumentException("El correo electronico no es valido.");
             }
             Value = address.Address.ToLowerInvariant();
+        }
+
+        protected override IEnumerable<object?> GetEqualityComponents()
+        {
+            yield return Value;
         }
     }
 }

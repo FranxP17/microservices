@@ -18,6 +18,8 @@ namespace Auth.Infrastructure.Persistence.Configurations
             builder.Property(x => x.Created_at).HasColumnName("created_at").HasColumnType("timestamp").HasDefaultValue(DateTime.UtcNow).ValueGeneratedNever();
             builder.Property(x => x.Last_activity_at).HasColumnName("last_activity_at").HasColumnType("timestamp").HasDefaultValue(DateTime.UtcNow).ValueGeneratedNever();
             builder.Property(x => x.Revoked_at).HasColumnName("revoked_at").HasColumnType("timestamp").IsRequired(false);
+            builder.HasIndex(x => x.User_id);
+            builder.HasIndex(x => x.Refresh_token_id).IsUnique();
         }
     }
 }

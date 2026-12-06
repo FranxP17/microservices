@@ -1,4 +1,6 @@
-﻿namespace Auth.Domain.Entities
+using Auth.Domain.Common;
+
+namespace Auth.Domain.Entities
 {
     public class UserSession
         (
@@ -10,9 +12,8 @@
             DateTime created_at,
             DateTime last_activity_at,
             DateTime? revoked_at
-        )
+        ) : BaseEntity<Guid>(id)
     {
-        public Guid Id { get; set; } = id;
         public Guid User_id { get; set; } = user_id;
         public Guid Refresh_token_id { get; set; } = refresh_token_id;
         public string? Device_name { get; set; } = device_name;

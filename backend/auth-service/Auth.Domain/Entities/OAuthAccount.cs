@@ -1,4 +1,6 @@
-﻿namespace Auth.Domain.Entities
+using Auth.Domain.Common;
+
+namespace Auth.Domain.Entities
 {
     public class OAuthAccount
         (
@@ -9,9 +11,8 @@
             string provider_email,
             DateTime created_at,
             DateTime updated_at
-        )
+        ) : BaseEntity<Guid>(id)
     {
-        public Guid Id { get; set; } = id;
         public Guid User_id { get; set; } = user_id;
         public string Provider { get; set; } = provider;
         public string Provider_user_id { get; set; } = provider_user_id;

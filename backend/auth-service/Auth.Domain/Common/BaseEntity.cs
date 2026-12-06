@@ -1,11 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+namespace Auth.Domain.Common;
 
-namespace Auth.Domain.Common
+public abstract class BaseEntity<TId>(TId id)
 {
-    public class BaseEntity
-    {
-        public Guid Id { get; protected set; }
-    }
+    public TId Id { get; protected set; } = id;
 }

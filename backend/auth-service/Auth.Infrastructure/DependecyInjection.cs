@@ -15,12 +15,10 @@ namespace Auth.Infrastructure
     {
         public static IServiceCollection AddInfrastructure
             (
-                this IServiceCollection services,
-                IConfiguration configuration
+                this IServiceCollection services
             )
         {
-            var connectionString = configuration.GetConnectionString("ConnectionStrings") 
-                ?? Environment.GetEnvironmentVariable("ConnectionStrings");
+            var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings");
             if (string.IsNullOrWhiteSpace(connectionString))
             {
                 throw new InvalidOperationException("La cadena de operacion no esta configurado");

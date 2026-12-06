@@ -1,4 +1,6 @@
-﻿namespace Auth.Domain.Entities
+using Auth.Domain.Common;
+
+namespace Auth.Domain.Entities
 {
     public class RevokedToken(
             Guid id, 
@@ -6,9 +8,8 @@
             Guid userId,
             DateTime revoked_at,
             DateTime expires_at
-        )
+        ) : BaseEntity<Guid>(id)
     {
-        public Guid Id { get; set; } = id;
         public Guid Jti { get; set; } = jti;
         public Guid UserId { get; set; } = userId;
         public DateTime Revoked_at { get; set; } = revoked_at;

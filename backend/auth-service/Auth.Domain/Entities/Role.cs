@@ -1,4 +1,6 @@
-﻿namespace Auth.Domain.Entities
+using Auth.Domain.Common;
+
+namespace Auth.Domain.Entities
 {
     public class Role
         (
@@ -6,9 +8,8 @@
             string name,
             string description,
             DateTime created_at
-        )
+        ) : BaseEntity<int>(id)
     {
-        public int Id { get; private set; } = id;
         public string Name { get; private set; } = name;
         public string Description { get; private set; } = description;
         public DateTime Created_at { get; private set; } = created_at;

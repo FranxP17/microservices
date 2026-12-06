@@ -1,4 +1,6 @@
-﻿namespace Auth.Domain.Entities
+using Auth.Domain.Common;
+
+namespace Auth.Domain.Entities
 {
     public class User
         (
@@ -15,9 +17,8 @@
             int statusId,
             DateTime created_at,
             DateTime updated_at
-        )
+        ) : BaseEntity<Guid>(id)
     {
-        public Guid Id { get; private set; } = id;
         public string Name { get; private set; } = name;
         public string Email { get; private set; } = email;
         public string Password { get; private set; } = password;

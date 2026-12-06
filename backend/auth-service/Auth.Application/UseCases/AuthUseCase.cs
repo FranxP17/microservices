@@ -1,16 +1,15 @@
-﻿using Auth.Application.Dtos.Auth;
-using Auth.Application.Mappings;
+using Auth.Application.Dtos.Auth;
 using Auth.Application.Ports.In;
 using Auth.Application.Ports.Out;
 using Auth.Domain.Entities;
+using Auth.Domain.Enums;
 using Auth.Domain.Exceptions;
 using Auth.Domain.Ports.Out;
 using Auth.Domain.ValueObjects;
-using FluentValidation;
 
 namespace Auth.Application.UseCases
 {
-    public class AuthUseCase(IUserRespository userRespository, IRevokedTokenRepository revokedTokenRepository, IPasswordHasher passwordHasher, IJwtService jwtService, IValidator<CreateRequest> validator, IRoleRepository roleRepository, IStatuRepository statuRepository, IRefreshTokenRepository refreshTokenRepository, IUserSessionRepository userSessionRepository) : IAuthUseCase
+    public class AuthUseCase(IUserRespository userRespository, IRevokedTokenRepository revokedTokenRepository, IPasswordHasher passwordHasher, IJwtService jwtService, IRoleRepository roleRepository, IStatuRepository statuRepository, IRefreshTokenRepository refreshTokenRepository, IUserSessionRepository userSessionRepository) : IAuthUseCase
     {
         private readonly IUserRespository _userRespository = userRespository;
         private readonly IRevokedTokenRepository _revokedTokenRepository = revokedTokenRepository;
@@ -18,22 +17,15 @@ namespace Auth.Application.UseCases
         private readonly IJwtService _jwtService = jwtService;
         private readonly IStatuRepository _statuRepository = statuRepository;
         private readonly IRoleRepository _roleRepository = roleRepository;
-        private readonly IValidator<CreateRequest> _validator = validator;
         private readonly IRefreshTokenRepository _refreshTokenRepository = refreshTokenRepository;
         private readonly IUserSessionRepository _userSessionRepository = userSessionRepository;
 
         public async Task<string> ExecuteCreateAsync(CreateRequest request)
         {
-            var validation = await _validator.ValidateAsync(request);
-            if (!validation.IsValid)
-            {
-                throw new ValidationException(validation.Errors);
-            }
-
-            var user = await _userRespository.ExistByEmailUserAsync(request.Email);
+            var email = new Email(request.Email);
+            var user = await _userRespository.ExistByEmailUserAsync(email.Value);
             if (user) throw new UserAlreadyExistsException("El usuario ya existe");
 
-            var email = new Email(request.Email);
             var passwordHash = _passwordHasher.HashPassword(request.Password);
             var role = await _roleRepository.GetByIdAsync(2);
             var status = await _statuRepository.GetByIdAsync(1);
@@ -59,14 +51,26 @@ namespace Auth.Application.UseCases
             return "Usuario creado correctamente.";
         }
 
-        public async Task<LoginResponse> ExecuteLoginAsync(LoginRequest request)
+        public async Task<(string Email, string Username)> ExecuteEmailAsync(EmailRequestDto request)
+        {
+            var email1 = new Email(request.Email);
+            var user = await _userRespository.GetByEmailAsync(email1.Value)
+                ?? throw new InvalidPasswordException("Credenciales inválidas");
+
+            var status = await _statuRepository.GetByIdAsync(user.StatusId);
+            if (status?.Id == 5) throw new UserBlockedException($"{status?.Description}");
+
+            return (user.Email, user.Username ?? string.Empty);
+        }
+
+        public async Task<LoginResponse> ExecuteLoginAsync(LoginRequest request, ClientInfo? client = null)
         {
             var email = new Email(request.Email);
             
             var user = await _userRespository.GetByEmailAsync(email.Value)
                 ?? throw new InvalidPasswordException("Credenciales inválidas");
 
-            var role = UserMapping.ToRole(user.RoleId);
+            var role = RoleNames.FromId(user.RoleId);
 
             var status = await _statuRepository.GetByIdAsync(user.StatusId);
 
@@ -97,8 +101,8 @@ namespace Auth.Application.UseCases
                 Guid.NewGuid(),
                 user.Id,
                 refreshTokenId,
-                "web",
-                null,
+                string.IsNullOrWhiteSpace(client?.UserAgent) ? "web" : client.UserAgent,
+                client?.IpAddress,
                 now,
                 now,
                 null
