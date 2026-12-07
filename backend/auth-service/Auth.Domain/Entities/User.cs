@@ -1,4 +1,5 @@
 using Auth.Domain.Common;
+using Auth.Domain.ValueObjects;
 
 namespace Auth.Domain.Entities
 {
@@ -35,6 +36,12 @@ namespace Auth.Domain.Entities
         public void UpdateDisplayName(string v)
         {
             this.Name = v;
+            Updated_at = DateTime.UtcNow;
+        }
+
+        public void UpdateUsername(string username)
+        {
+            Username = username;
             Updated_at = DateTime.UtcNow;
         }
 

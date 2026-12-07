@@ -21,6 +21,30 @@ namespace Auth.Api.Controllers
             return Ok(new { message = response });
         }
 
+        [HttpPost("register/step-1")]
+        [EnableRateLimiting("register")]
+        public async Task<IActionResult> RegisterStep1([FromBody] RegisterStep1RequestDto request)
+        {
+            var response = await _authUseCase.ExecuteRegisterStep1Async(request);
+            return Ok(response);
+        }
+
+        [HttpPost("register/step-2")]
+        [EnableRateLimiting("register")]
+        public async Task<IActionResult> RegisterStep2([FromBody] RegisterStep2RequestDto request)
+        {
+            var response = await _authUseCase.ExecuteRegisterStep2Async(request);
+            return Ok(new { message = response });
+        }
+
+        [HttpPost("register/step-3")]
+        [EnableRateLimiting("register")]
+        public async Task<IActionResult> RegisterStep3([FromBody] RegisterStep3RequestDto request)
+        {
+            var response = await _authUseCase.ExecuteRegisterStep3Async(request);
+            return Ok(new { message = response });
+        }
+
         [HttpPost("login")]
         [EnableRateLimiting("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequestDto request)

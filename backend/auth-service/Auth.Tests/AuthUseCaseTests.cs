@@ -19,7 +19,7 @@ public class AuthUseCaseTests
         var roleRepo = new FakeRoleRepository();
         var statusRepo = new FakeStatusRepository();
         var refreshRepo = new FakeRefreshTokenRepository();
-        var sut = new AuthUseCase(userRepo, revokedRepo, passwordHasher, jwtService, roleRepo, statusRepo, refreshRepo, new FakeUserSessionRepository());
+        var sut = new AuthUseCase(userRepo, revokedRepo, passwordHasher, jwtService, roleRepo, statusRepo, refreshRepo, new FakeUserSessionRepository(), new FakeRegistrationDraftRepository(), new FakeUserPreferenceRepository());
 
         var request = new CreateRequestDto
         {
@@ -43,7 +43,7 @@ public class AuthUseCaseTests
         var userRepo = new FakeUserRepository();
         userRepo.ExistingEmails.Add("fran@mail.com");
 
-        var sut = new AuthUseCase(userRepo, new FakeRevokedTokenRepository(), new FakePasswordHasher(), new FakeJwtService(), new FakeRoleRepository(), new FakeStatusRepository(), new FakeRefreshTokenRepository(), new FakeUserSessionRepository());
+        var sut = new AuthUseCase(userRepo, new FakeRevokedTokenRepository(), new FakePasswordHasher(), new FakeJwtService(), new FakeRoleRepository(), new FakeStatusRepository(), new FakeRefreshTokenRepository(), new FakeUserSessionRepository(), new FakeRegistrationDraftRepository(), new FakeUserPreferenceRepository());
 
         var request = new CreateRequestDto
         {
@@ -65,7 +65,7 @@ public class AuthUseCaseTests
         var userRepo = new FakeUserRepository();
         userRepo.UsersByEmail[user.Email] = user;
 
-        var sut = new AuthUseCase(userRepo, new FakeRevokedTokenRepository(), new FakePasswordHasher(), new FakeJwtService(), new FakeRoleRepository(), new FakeStatusRepository(), new FakeRefreshTokenRepository(), new FakeUserSessionRepository());
+        var sut = new AuthUseCase(userRepo, new FakeRevokedTokenRepository(), new FakePasswordHasher(), new FakeJwtService(), new FakeRoleRepository(), new FakeStatusRepository(), new FakeRefreshTokenRepository(), new FakeUserSessionRepository(), new FakeRegistrationDraftRepository(), new FakeUserPreferenceRepository());
 
         var request = new LoginRequestDto { Email = user.Email, Password = "bad-password" };
 
@@ -80,7 +80,7 @@ public class AuthUseCaseTests
         userRepo.UsersByEmail[user.Email] = user;
         var refreshRepo = new FakeRefreshTokenRepository();
 
-        var sut = new AuthUseCase(userRepo, new FakeRevokedTokenRepository(), new FakePasswordHasher(), new FakeJwtService(), new FakeRoleRepository(), new FakeStatusRepository(), refreshRepo, new FakeUserSessionRepository());
+        var sut = new AuthUseCase(userRepo, new FakeRevokedTokenRepository(), new FakePasswordHasher(), new FakeJwtService(), new FakeRoleRepository(), new FakeStatusRepository(), refreshRepo, new FakeUserSessionRepository(), new FakeRegistrationDraftRepository(), new FakeUserPreferenceRepository());
 
         var response = await sut.ExecuteLoginAsync(new LoginRequestDto { Email = user.Email, Password = "123456" });
 
@@ -92,7 +92,7 @@ public class AuthUseCaseTests
     [Fact]
     public async Task ExecuteRefreshToken_WhenRefreshTokenMissing_ThrowsUnauthorizedAccessException()
     {
-        var sut = new AuthUseCase(new FakeUserRepository(), new FakeRevokedTokenRepository(), new FakePasswordHasher(), new FakeJwtService(), new FakeRoleRepository(), new FakeStatusRepository(), new FakeRefreshTokenRepository(), new FakeUserSessionRepository());
+        var sut = new AuthUseCase(new FakeUserRepository(), new FakeRevokedTokenRepository(), new FakePasswordHasher(), new FakeJwtService(), new FakeRoleRepository(), new FakeStatusRepository(), new FakeRefreshTokenRepository(), new FakeUserSessionRepository(), new FakeRegistrationDraftRepository(), new FakeUserPreferenceRepository());
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => sut.ExecuteRefreshToken(new RefreshTokenRequestDto { RefreshToken = "" }));
     }
@@ -107,7 +107,7 @@ public class AuthUseCaseTests
         var refreshRepo = new FakeRefreshTokenRepository();
         refreshRepo.Tokens.Add(new RefreshToken(Guid.NewGuid(), user.Id, "old", DateTime.UtcNow.AddMinutes(-1), DateTime.MinValue, DateTime.UtcNow.AddDays(-1)));
 
-        var sut = new AuthUseCase(userRepo, new FakeRevokedTokenRepository(), new FakePasswordHasher(), new FakeJwtService(), new FakeRoleRepository(), new FakeStatusRepository(), refreshRepo, new FakeUserSessionRepository());
+        var sut = new AuthUseCase(userRepo, new FakeRevokedTokenRepository(), new FakePasswordHasher(), new FakeJwtService(), new FakeRoleRepository(), new FakeStatusRepository(), refreshRepo, new FakeUserSessionRepository(), new FakeRegistrationDraftRepository(), new FakeUserPreferenceRepository());
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => sut.ExecuteRefreshToken(new RefreshTokenRequestDto { RefreshToken = "old" }));
     }
@@ -123,7 +123,7 @@ public class AuthUseCaseTests
         var oldToken = new RefreshToken(Guid.NewGuid(), user.Id, "old", DateTime.UtcNow.AddDays(1), DateTime.MinValue, DateTime.UtcNow);
         refreshRepo.Tokens.Add(oldToken);
 
-        var sut = new AuthUseCase(userRepo, new FakeRevokedTokenRepository(), new FakePasswordHasher(), new FakeJwtService(), new FakeRoleRepository(), new FakeStatusRepository(), refreshRepo, new FakeUserSessionRepository());
+        var sut = new AuthUseCase(userRepo, new FakeRevokedTokenRepository(), new FakePasswordHasher(), new FakeJwtService(), new FakeRoleRepository(), new FakeStatusRepository(), refreshRepo, new FakeUserSessionRepository(), new FakeRegistrationDraftRepository(), new FakeUserPreferenceRepository());
 
         var session = await sut.ExecuteRefreshToken(new RefreshTokenRequestDto { RefreshToken = "old" });
 
@@ -138,12 +138,66 @@ public class AuthUseCaseTests
     public async Task ExecuteLogoutAsync_StoresRevokedToken()
     {
         var revokedRepo = new FakeRevokedTokenRepository();
-        var sut = new AuthUseCase(new FakeUserRepository(), revokedRepo, new FakePasswordHasher(), new FakeJwtService(), new FakeRoleRepository(), new FakeStatusRepository(), new FakeRefreshTokenRepository(), new FakeUserSessionRepository());
+        var sut = new AuthUseCase(new FakeUserRepository(), revokedRepo, new FakePasswordHasher(), new FakeJwtService(), new FakeRoleRepository(), new FakeStatusRepository(), new FakeRefreshTokenRepository(), new FakeUserSessionRepository(), new FakeRegistrationDraftRepository(), new FakeUserPreferenceRepository());
 
         var response = await sut.ExecuteLogoutAsync(Guid.NewGuid(), Guid.NewGuid(), DateTime.UtcNow.AddMinutes(30));
 
         Assert.Equal("Sesión cerrada correctamente.", response);
         Assert.Single(revokedRepo.Tokens);
+    }
+
+    [Fact]
+    public async Task ExecuteRegisterStep1Async_WhenRequestIsValid_CreatesDraft()
+    {
+        var userRepo = new FakeUserRepository();
+        var draftRepo = new FakeRegistrationDraftRepository();
+        var sut = new AuthUseCase(userRepo, new FakeRevokedTokenRepository(), new FakePasswordHasher(), new FakeJwtService(), new FakeRoleRepository(), new FakeStatusRepository(), new FakeRefreshTokenRepository(), new FakeUserSessionRepository(), draftRepo, new FakeUserPreferenceRepository());
+
+        var result = await sut.ExecuteRegisterStep1Async(new RegisterStep1RequestDto
+        {
+            Email = "flow@mail.com",
+            Password = "123456789012"
+        });
+
+        Assert.Equal(1, result.CurrentStep);
+        Assert.True(draftRepo.Drafts.ContainsKey(result.RegistrationId));
+    }
+
+    [Fact]
+    public async Task ExecuteRegisterStep3Async_WhenFlowIsCompleted_CreatesUserAndPreference()
+    {
+        var userRepo = new FakeUserRepository();
+        var draftRepo = new FakeRegistrationDraftRepository();
+        var preferenceRepo = new FakeUserPreferenceRepository();
+        var sut = new AuthUseCase(userRepo, new FakeRevokedTokenRepository(), new FakePasswordHasher(), new FakeJwtService(), new FakeRoleRepository(), new FakeStatusRepository(), new FakeRefreshTokenRepository(), new FakeUserSessionRepository(), draftRepo, preferenceRepo);
+
+        var step1 = await sut.ExecuteRegisterStep1Async(new RegisterStep1RequestDto
+        {
+            Email = "flow2@mail.com",
+            Password = "123456789012"
+        });
+
+        await sut.ExecuteRegisterStep2Async(new RegisterStep2RequestDto
+        {
+            RegistrationId = step1.RegistrationId,
+            Name = "Fran",
+            Username = "fran",
+            Tel = 999999999,
+            AvatarUrl = ""
+        });
+
+        var result = await sut.ExecuteRegisterStep3Async(new RegisterStep3RequestDto
+        {
+            RegistrationId = step1.RegistrationId,
+            Theme = "dark",
+            Accent = "blue",
+            Ajuste = "compact"
+        });
+
+        Assert.Equal("Registro completado correctamente.", result);
+        Assert.Single(userRepo.UsersById);
+        Assert.Single(preferenceRepo.Preferences);
+        Assert.Empty(draftRepo.Drafts);
     }
 
     private static User TestUser()
@@ -311,6 +365,45 @@ private sealed class FakePasswordHasher : IPasswordHasher
         public Task UpdateAsync(RefreshToken refreshToken)
         {
             UpdateCalls++;
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class FakeRegistrationDraftRepository : IRegistrationDraftRepository
+    {
+        public Dictionary<Guid, RegistrationDraft> Drafts { get; } = [];
+
+        public Task AddAsync(RegistrationDraft draft)
+        {
+            Drafts[draft.Id] = draft;
+            return Task.CompletedTask;
+        }
+
+        public Task<RegistrationDraft?> GetByIdAsync(Guid id)
+        {
+            return Task.FromResult(Drafts.TryGetValue(id, out var draft) ? draft : null);
+        }
+
+        public Task UpdateAsync(RegistrationDraft draft)
+        {
+            Drafts[draft.Id] = draft;
+            return Task.CompletedTask;
+        }
+
+        public Task DeleteAsync(RegistrationDraft draft)
+        {
+            Drafts.Remove(draft.Id);
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class FakeUserPreferenceRepository : IUserPreferenceRepository
+    {
+        public List<UserPreference> Preferences { get; } = [];
+
+        public Task AddAsync(UserPreference preference)
+        {
+            Preferences.Add(preference);
             return Task.CompletedTask;
         }
     }

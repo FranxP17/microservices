@@ -12,6 +12,8 @@ namespace Auth.Infrastructure.Persistence.Context
         public DbSet<UserSession> UserSessions => Set<UserSession>();
         public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
         public DbSet<RevokedToken> RevokedTokens => Set<RevokedToken>();
+        public DbSet<RegistrationDraft> RegistrationDrafts => Set<RegistrationDraft>();
+        public DbSet<UserPreference> UserPreferences => Set<UserPreference>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

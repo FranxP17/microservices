@@ -43,6 +43,8 @@ namespace Auth.Infrastructure
             services.AddScoped<IRevokedTokenRepository, RevokedTokenRepository>();
             services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
             services.AddScoped<IUserSessionRepository, UserSessionRepository>();
+            services.AddScoped<IRegistrationDraftRepository, RegistrationDraftRepository>();
+            services.AddScoped<IUserPreferenceRepository, UserPreferenceRepository>();
 
             // Securidad 
             services.AddScoped<IPasswordHasher, PasswordHasher>();
