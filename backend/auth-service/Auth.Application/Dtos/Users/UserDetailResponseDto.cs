@@ -1,6 +1,6 @@
 namespace Auth.Application.Dtos.Users
 {
-    public class UserDetailResponse
+    public class UserDetailResponseDto
     {
         public required Guid Id { get; set; }
         public required string Email { get; set; }

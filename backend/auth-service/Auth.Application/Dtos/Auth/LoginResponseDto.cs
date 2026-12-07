@@ -2,7 +2,7 @@ using Auth.Domain.ValueObjects;
 
 namespace Auth.Application.Dtos.Auth
 {
-    public class LoginResponse
+    public class LoginResponseDto
     {
         public required Guid UserId { get; set; }
         public required string Name { get; set; }

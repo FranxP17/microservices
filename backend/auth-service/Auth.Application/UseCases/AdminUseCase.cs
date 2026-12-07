@@ -17,7 +17,7 @@ namespace Auth.Application.UseCases
         private readonly IRoleRepository _roleRepository = roleRepository;
         private readonly IStatuRepository _statusRepository = statusRepository;
 
-        public async Task<UserAllResponse> ExecuteUpdateUserAsync(Guid userId, AdminUpdateUserRequest request)
+        public async Task<UserAllResponse> ExecuteUpdateUserAsync(Guid userId, AdminUpdateUserRequestDto request)
         {
             var user = await _userRespository.GetByIdSync(userId)
                 ?? throw new UserNotFoundException("Usuario no encontrado.");
@@ -41,7 +41,7 @@ namespace Auth.Application.UseCases
             return UserMapping.ToResponse(user);
         }
 
-        public async Task<UserAllResponse> ExecuteCreateUserAsync(CreateRequest request)
+        public async Task<UserAllResponse> ExecuteCreateUserAsync(CreateRequestDto request)
         {
             var name = request.Name.Trim();
             var email = new Email(request.Email.Trim());
@@ -73,7 +73,7 @@ namespace Auth.Application.UseCases
             await _userRespository.DeleteAsync(user);
         }
 
-        public async Task<string> ExecuteChangeRolAsync(Guid userId, ChangeRolRequest request)
+        public async Task<string> ExecuteChangeRolAsync(Guid userId, ChangeRolRequestDto request)
         {
             var user = await _userRespository.GetByIdSync(userId) ?? 
                 throw new UserNotFoundException("Usuario no encontrado.");
@@ -83,7 +83,7 @@ namespace Auth.Application.UseCases
             return "Rol actualizado.";
         }
 
-        public async Task<string> ExecuteChangeStatusAsync(Guid userId, ChangeStatusRequest request)
+        public async Task<string> ExecuteChangeStatusAsync(Guid userId, ChangeStatusRequestDto request)
         {
             var user = await _userRespository.GetByIdSync(userId) ??
                 throw new UserNotFoundException("Usuario no encontrado.");

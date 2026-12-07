@@ -15,7 +15,7 @@ namespace Auth.Api.Controllers
 
         [HttpPost("register")]
         [EnableRateLimiting("register")]
-        public async Task<IActionResult> Register([FromBody] CreateRequest request)
+        public async Task<IActionResult> Register([FromBody] CreateRequestDto request)
         {
             var response = await _authUseCase.ExecuteCreateAsync(request);
             return Ok(new { message = response });
@@ -23,7 +23,7 @@ namespace Auth.Api.Controllers
 
         [HttpPost("login")]
         [EnableRateLimiting("login")]
-        public async Task<IActionResult> Login([FromBody] LoginRequest request)
+        public async Task<IActionResult> Login([FromBody] LoginRequestDto request)
         {
             var loginData = await _authUseCase.ExecuteLoginAsync(request);
             var expiresMinutesRaw = Environment.GetEnvironmentVariable("JWT_EXPIRYMINUTES");
@@ -73,10 +73,10 @@ namespace Auth.Api.Controllers
                 return Unauthorized(new { message = "No hay refresh token en la cookie." });
             }
 
-            var session = await _authUseCase.ExecuteRefreshToken(new RefreshTokenRequest
+            var session = await _authUseCase.ExecuteRefreshToken(new RefreshTokenRequestDto
             {
                 RefreshToken = refreshToken
-            }, new ClientInfo
+            }, new ClientInfoDto
             {
                 IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString(),
                 UserAgent = Request.Headers.UserAgent.ToString()

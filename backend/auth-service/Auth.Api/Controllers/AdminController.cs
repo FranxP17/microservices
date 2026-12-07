@@ -19,7 +19,7 @@ namespace Auth.Api.Controllers
 
         [HttpPut("users/{id:guid}")]
         [Authorize]
-        public async Task<IActionResult> UpdateUser(Guid id, [FromBody] AdminUpdateUserRequest request)
+        public async Task<IActionResult> UpdateUser(Guid id, [FromBody] AdminUpdateUserRequestDto request)
         {
             var response = await _adminUseCase.ExecuteUpdateUserAsync(id, request);
             return Ok(response);
@@ -46,7 +46,7 @@ namespace Auth.Api.Controllers
 
         [HttpPost("users")]
         [Authorize]
-        public async Task<IActionResult> CreateUser([FromBody] CreateRequest request)
+        public async Task<IActionResult> CreateUser([FromBody] CreateRequestDto request)
         {
             if (!Guid.TryParse(User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value, out var actorId))
                 return Unauthorized();
@@ -74,7 +74,7 @@ namespace Auth.Api.Controllers
 
         [HttpPatch("users/{id:guid}/rol")]
         [Authorize]
-        public async Task<IActionResult> ChangeRol(Guid id, [FromBody] ChangeRolRequest request)
+        public async Task<IActionResult> ChangeRol(Guid id, [FromBody] ChangeRolRequestDto request)
         {
             var response = await _adminUseCase.ExecuteChangeRolAsync(id, request);
             return Ok(response);
@@ -82,7 +82,7 @@ namespace Auth.Api.Controllers
 
         [HttpPatch("users/{id:guid}/status")]
         [Authorize]
-        public async Task<IActionResult> ChangeStatus(Guid id, [FromBody] ChangeStatusRequest request)
+        public async Task<IActionResult> ChangeStatus(Guid id, [FromBody] ChangeStatusRequestDto request)
         {
             var response = await _adminUseCase.ExecuteChangeStatusAsync(id, request);
             return Ok(response);

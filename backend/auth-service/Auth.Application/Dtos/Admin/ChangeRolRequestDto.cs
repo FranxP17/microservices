@@ -1,6 +1,6 @@
 ﻿namespace Auth.Application.Dtos.Admin
 {
-    public class ChangeRolRequest
+    public class ChangeRolRequestDto
     {
         public required int Role { get; set; }
     }

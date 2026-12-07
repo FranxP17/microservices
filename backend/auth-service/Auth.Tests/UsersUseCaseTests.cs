@@ -17,7 +17,7 @@ public class UsersUseCaseTests
 
         var sut = new UsersUseCase(userRepo, new FakePasswordHasher());
 
-        var request = new UpdateCredentialsRequest();
+        var request = new UpdateCredentialsRequestDto();
 
         await Assert.ThrowsAsync<InvalidParameterException>(() => sut.ExecuteUpdateCredentialsAsync(user.Id, request));
     }
@@ -33,7 +33,7 @@ public class UsersUseCaseTests
 
         var sut = new UsersUseCase(userRepo, new FakePasswordHasher());
 
-        await Assert.ThrowsAsync<UserAlreadyExistsException>(() => sut.ExecuteUpdateCredentialsAsync(user.Id, new UpdateCredentialsRequest { Email = other.Email }));
+        await Assert.ThrowsAsync<UserAlreadyExistsException>(() => sut.ExecuteUpdateCredentialsAsync(user.Id, new UpdateCredentialsRequestDto { Email = other.Email }));
     }
 
     [Fact]

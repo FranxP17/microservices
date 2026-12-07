@@ -1,6 +1,6 @@
 ﻿namespace Auth.Application.Dtos.Admin
 {
-    public class ChangeStatusRequest
+    public class ChangeStatusRequestDto
     {
         public required int Status { get; set; }
     }

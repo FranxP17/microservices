@@ -31,7 +31,7 @@ namespace Auth.Api.Controllers
 
         [HttpPut("me/credentials")]
         [Authorize]
-        public async Task<IActionResult> UpdateMyCredentials([FromBody] UpdateCredentialsRequest request)
+        public async Task<IActionResult> UpdateMyCredentials([FromBody] UpdateCredentialsRequestDto request)
         {
             var userId = GetUserId();
             var response = await _usersUseCase.ExecuteUpdateCredentialsAsync(userId, request);

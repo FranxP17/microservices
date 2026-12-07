@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Auth.Application.Validators.Users;
 
-public sealed class UpdateCredentialsRequestValidator : AbstractValidator<UpdateCredentialsRequest>
+public sealed class UpdateCredentialsRequestValidator : AbstractValidator<UpdateCredentialsRequestDto>
 {
     public UpdateCredentialsRequestValidator()
     {

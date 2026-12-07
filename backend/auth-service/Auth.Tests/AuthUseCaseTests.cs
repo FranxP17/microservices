@@ -21,7 +21,7 @@ public class AuthUseCaseTests
         var refreshRepo = new FakeRefreshTokenRepository();
         var sut = new AuthUseCase(userRepo, revokedRepo, passwordHasher, jwtService, roleRepo, statusRepo, refreshRepo, new FakeUserSessionRepository());
 
-        var request = new CreateRequest
+        var request = new CreateRequestDto
         {
             Name = "Fran",
             Username = "fran",
@@ -45,7 +45,7 @@ public class AuthUseCaseTests
 
         var sut = new AuthUseCase(userRepo, new FakeRevokedTokenRepository(), new FakePasswordHasher(), new FakeJwtService(), new FakeRoleRepository(), new FakeStatusRepository(), new FakeRefreshTokenRepository(), new FakeUserSessionRepository());
 
-        var request = new CreateRequest
+        var request = new CreateRequestDto
         {
             Name = "Fran",
             Username = "fran",
@@ -67,7 +67,7 @@ public class AuthUseCaseTests
 
         var sut = new AuthUseCase(userRepo, new FakeRevokedTokenRepository(), new FakePasswordHasher(), new FakeJwtService(), new FakeRoleRepository(), new FakeStatusRepository(), new FakeRefreshTokenRepository(), new FakeUserSessionRepository());
 
-        var request = new LoginRequest { Email = user.Email, Password = "bad-password" };
+        var request = new LoginRequestDto { Email = user.Email, Password = "bad-password" };
 
         await Assert.ThrowsAsync<InvalidPasswordException>(() => sut.ExecuteLoginAsync(request));
     }
@@ -82,7 +82,7 @@ public class AuthUseCaseTests
 
         var sut = new AuthUseCase(userRepo, new FakeRevokedTokenRepository(), new FakePasswordHasher(), new FakeJwtService(), new FakeRoleRepository(), new FakeStatusRepository(), refreshRepo, new FakeUserSessionRepository());
 
-        var response = await sut.ExecuteLoginAsync(new LoginRequest { Email = user.Email, Password = "123456" });
+        var response = await sut.ExecuteLoginAsync(new LoginRequestDto { Email = user.Email, Password = "123456" });
 
         Assert.False(string.IsNullOrWhiteSpace(response.AccessToken));
         Assert.False(string.IsNullOrWhiteSpace(response.RefreshToken));
@@ -94,7 +94,7 @@ public class AuthUseCaseTests
     {
         var sut = new AuthUseCase(new FakeUserRepository(), new FakeRevokedTokenRepository(), new FakePasswordHasher(), new FakeJwtService(), new FakeRoleRepository(), new FakeStatusRepository(), new FakeRefreshTokenRepository(), new FakeUserSessionRepository());
 
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => sut.ExecuteRefreshToken(new RefreshTokenRequest { RefreshToken = "" }));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => sut.ExecuteRefreshToken(new RefreshTokenRequestDto { RefreshToken = "" }));
     }
 
     [Fact]
@@ -109,7 +109,7 @@ public class AuthUseCaseTests
 
         var sut = new AuthUseCase(userRepo, new FakeRevokedTokenRepository(), new FakePasswordHasher(), new FakeJwtService(), new FakeRoleRepository(), new FakeStatusRepository(), refreshRepo, new FakeUserSessionRepository());
 
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => sut.ExecuteRefreshToken(new RefreshTokenRequest { RefreshToken = "old" }));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => sut.ExecuteRefreshToken(new RefreshTokenRequestDto { RefreshToken = "old" }));
     }
 
     [Fact]
@@ -125,7 +125,7 @@ public class AuthUseCaseTests
 
         var sut = new AuthUseCase(userRepo, new FakeRevokedTokenRepository(), new FakePasswordHasher(), new FakeJwtService(), new FakeRoleRepository(), new FakeStatusRepository(), refreshRepo, new FakeUserSessionRepository());
 
-        var session = await sut.ExecuteRefreshToken(new RefreshTokenRequest { RefreshToken = "old" });
+        var session = await sut.ExecuteRefreshToken(new RefreshTokenRequestDto { RefreshToken = "old" });
 
         Assert.False(string.IsNullOrWhiteSpace(session.AccessToken));
         Assert.False(string.IsNullOrWhiteSpace(session.RefreshToken));

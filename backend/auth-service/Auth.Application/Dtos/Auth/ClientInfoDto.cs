@@ -1,6 +1,6 @@
 namespace Auth.Application.Dtos.Auth
 {
-    public class ClientInfo
+    public class ClientInfoDto
     {
         public string? IpAddress { get; set; }
         public string? UserAgent { get; set; }

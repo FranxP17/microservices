@@ -6,10 +6,10 @@ namespace Auth.Application.Ports.In
 {
     public interface IAdminUseCase
     {
-        Task<string> ExecuteChangeRolAsync(Guid userId, ChangeRolRequest request);
-        Task<string> ExecuteChangeStatusAsync(Guid userId, ChangeStatusRequest request);
-        Task<UserAllResponse> ExecuteUpdateUserAsync(Guid userId, AdminUpdateUserRequest request);
-        Task<UserAllResponse> ExecuteCreateUserAsync(CreateRequest request);
+        Task<string> ExecuteChangeRolAsync(Guid userId, ChangeRolRequestDto request);
+        Task<string> ExecuteChangeStatusAsync(Guid userId, ChangeStatusRequestDto request);
+        Task<UserAllResponse> ExecuteUpdateUserAsync(Guid userId, AdminUpdateUserRequestDto request);
+        Task<UserAllResponse> ExecuteCreateUserAsync(CreateRequestDto request);
         Task ExecuteDeleteUserAsync(Guid userId);
         Task<int> ExecuteGetTotalUser();
     }

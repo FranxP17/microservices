@@ -1,6 +1,6 @@
 namespace Auth.Application.Dtos.Users
 {
-    public class UpdateCredentialsRequest
+    public class UpdateCredentialsRequestDto
     {
         public string? Name { get; set; }
         public string? Username { get; set; }

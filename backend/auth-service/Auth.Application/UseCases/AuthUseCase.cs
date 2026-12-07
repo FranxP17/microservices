@@ -20,7 +20,7 @@ namespace Auth.Application.UseCases
         private readonly IRefreshTokenRepository _refreshTokenRepository = refreshTokenRepository;
         private readonly IUserSessionRepository _userSessionRepository = userSessionRepository;
 
-        public async Task<string> ExecuteCreateAsync(CreateRequest request)
+        public async Task<string> ExecuteCreateAsync(CreateRequestDto request)
         {
             var email = new Email(request.Email);
             var user = await _userRespository.ExistByEmailUserAsync(email.Value);
@@ -63,7 +63,7 @@ namespace Auth.Application.UseCases
             return (user.Email, user.Username ?? string.Empty);
         }
 
-        public async Task<LoginResponse> ExecuteLoginAsync(LoginRequest request, ClientInfo? client = null)
+        public async Task<LoginResponseDto> ExecuteLoginAsync(LoginRequestDto request, ClientInfoDto? client = null)
         {
             var email = new Email(request.Email);
             
@@ -108,7 +108,7 @@ namespace Auth.Application.UseCases
                 null
             ));
 
-            return new LoginResponse
+            return new LoginResponseDto
             {
                 UserId = user.Id,
                 Name = user.Name ?? string.Empty,
@@ -138,7 +138,7 @@ namespace Auth.Application.UseCases
             return "Sesión cerrada correctamente.";
         }
 
-        public async Task<IssuedSession> ExecuteRefreshToken(RefreshTokenRequest request, ClientInfo? client = null)
+        public async Task<IssuedSessionDto> ExecuteRefreshToken(RefreshTokenRequestDto request, ClientInfoDto? client = null)
         {
             if (string.IsNullOrWhiteSpace(request.RefreshToken))
             {
@@ -202,7 +202,7 @@ namespace Auth.Application.UseCases
                 null
             ));
 
-            return new IssuedSession
+            return new IssuedSessionDto
             {
                 AccessToken = accessToken,
                 RefreshToken = refreshToken,

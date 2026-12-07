@@ -1,6 +1,6 @@
 ﻿namespace Auth.Application.Dtos.Auth
 {
-    public class CreateRequest
+    public class CreateRequestDto
     {
         public required string Name { get; set; }
         public required string Username { get; set; }

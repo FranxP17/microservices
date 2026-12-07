@@ -12,7 +12,7 @@ namespace Auth.Application.UseCases
         private readonly IUserRespository _userRespository = userRespository;
         private readonly IPasswordHasher _passwordHasher = passwordHasher;
 
-        public async Task<string> ExecuteUpdateCredentialsAsync(Guid userId, UpdateCredentialsRequest request)
+        public async Task<string> ExecuteUpdateCredentialsAsync(Guid userId, UpdateCredentialsRequestDto request)
         {
             var user = await _userRespository.GetByIdSync(userId)
                 ?? throw new UserNotFoundException("Usuario no encontrado");
@@ -80,7 +80,7 @@ namespace Auth.Application.UseCases
             return UserMapping.ToResponse(user);
         }
 
-        public async Task<UsersReponse> ExecuteGetByUsersAsync(int page, int limit)
+        public async Task<UsersReponseDto> ExecuteGetByUsersAsync(int page, int limit)
         {
             if (page < 1) throw new InvalidParameterException("La página debe ser mayor o igual a 1");
             if (limit < 1) throw new InvalidParameterException("El límite debe ser mayor o igual a 1");
@@ -88,7 +88,7 @@ namespace Auth.Application.UseCases
             var users = await _userRespository.GetByUsersAsync(page, limit);
             var totalCount = users.Count;
 
-            return new UsersReponse
+            return new UsersReponseDto
             {
                 TotalCount = totalCount,
                 Data = [.. users.Select(UserMapping.ToResponse)]

@@ -1,6 +1,6 @@
 namespace Auth.Application.Dtos.Auth
 {
-    public class RefreshTokenRequest
+    public class RefreshTokenRequestDto
     {
         public required string RefreshToken { get; set; }
     }

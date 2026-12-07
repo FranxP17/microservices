@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Auth.Application.Dtos.Admin
 {
-    public class AdminUpdateUserRequest
+    public class AdminUpdateUserRequestDto
     {
         [Required, StringLength(100)]
         public string Name { get; set; } = "";

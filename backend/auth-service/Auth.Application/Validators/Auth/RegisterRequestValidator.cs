@@ -3,7 +3,7 @@ using FluentValidation;
 
 namespace Auth.Application.Validators.Auth
 {
-    public class RegisterRequestValidator : AbstractValidator<CreateRequest>
+    public class RegisterRequestValidator : AbstractValidator<CreateRequestDto>
     {
         public RegisterRequestValidator()
         {

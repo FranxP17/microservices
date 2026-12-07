@@ -1,6 +1,6 @@
 namespace Auth.Application.Dtos.Auth
 {
-    public class IssuedSession
+    public class IssuedSessionDto
     {
         public required string AccessToken { get; set; }
         public required string RefreshToken { get; set; }

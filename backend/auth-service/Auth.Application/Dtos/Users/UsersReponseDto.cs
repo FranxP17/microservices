@@ -1,6 +1,6 @@
 ﻿namespace Auth.Application.Dtos.Users
 {
-    public class UsersReponse
+    public class UsersReponseDto
     {
         public int TotalCount { get; set; }
         public List<UserAllResponse> Data { get; set; } = [];

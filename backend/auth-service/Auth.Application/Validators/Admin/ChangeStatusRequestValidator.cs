@@ -3,7 +3,7 @@ using FluentValidation;
 
 namespace Auth.Application.Validators.Admin;
 
-public sealed class ChangeStatusRequestValidator : AbstractValidator<ChangeStatusRequest>
+public sealed class ChangeStatusRequestValidator : AbstractValidator<ChangeStatusRequestDto>
 {
     public ChangeStatusRequestValidator()
     {
